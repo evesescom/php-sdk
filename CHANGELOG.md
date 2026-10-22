@@ -4,6 +4,14 @@ All notable changes to this SDK. Versions follow the API's own
 [changelog](https://eveses.com/changelog/api); the SDK version and the API
 version are deliberately not the same number.
 
+## 0.7.2
+
+### Changed
+
+- Version bumped to stay in lockstep with the other SDKs (`Eveses::VERSION`,
+  default `User-Agent`). No behaviour change; the PHP SDK always defaulted to
+  `https://api.eveses.com`.
+
 ## 0.7.0
 
 ### Added
