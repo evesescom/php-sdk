@@ -151,4 +151,23 @@ final class ProxyTest extends TestCase
         $this->assertSame('https://x.test/api/v1/proxy/subscription/pause', $calls[0]['url']);
         $this->assertSame('paused', $sub->status);
     }
+
+    public function test_endpoints_quotas_and_loyalty_hit_their_routes(): void
+    {
+        [$transport, $calls] = $this->fakeTransport([
+            ['status' => 200, 'body' => ['http_port' => 8080]],
+            ['status' => 200, 'body' => ['iproyal' => ['gb_left' => 3]]],
+            ['status' => 200, 'body' => ['tier' => 'silver']],
+        ]);
+        $client = $this->client($transport);
+
+        $this->assertSame(['http_port' => 8080], $client->proxy->endpoints());
+        $this->assertSame(['iproyal' => ['gb_left' => 3]], $client->proxy->quotas());
+        $this->assertSame(['tier' => 'silver'], $client->account->loyalty());
+
+        $this->assertSame('https://x.test/api/v1/proxy/endpoints', $calls[0]['url']);
+        $this->assertSame('https://x.test/api/v1/proxy/quotas', $calls[1]['url']);
+        $this->assertSame('https://x.test/api/v1/me/loyalty', $calls[2]['url']);
+        $this->assertSame('GET', $calls[2]['method']);
+    }
 }

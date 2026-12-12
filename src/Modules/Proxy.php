@@ -29,6 +29,26 @@ final class Proxy
     }
 
     /**
+     * White-label connection endpoints: regional entry subdomains + HTTP/SOCKS5 ports.
+     *
+     * @return array<string,mixed>
+     */
+    public function endpoints(): array
+    {
+        return (array) $this->http->request('GET', '/api/v1/proxy/endpoints');
+    }
+
+    /**
+     * Remaining prepaid proxy balances (per provider).
+     *
+     * @return array<string,mixed>
+     */
+    public function quotas(): array
+    {
+        return (array) $this->http->request('GET', '/api/v1/proxy/quotas');
+    }
+
+    /**
      * Available targeting for a proxy type: residential geo (countries/regions/
      * sets) or a static family's catalogue locations.
      *

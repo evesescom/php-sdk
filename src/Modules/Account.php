@@ -41,6 +41,18 @@ final class Account
     }
 
     /**
+     * The caller's loyalty tier / weekly-spend status (``GET /api/v1/me/loyalty``).
+     *
+     * @return array<string,mixed>
+     */
+    public function loyalty(): array
+    {
+        $res = $this->http->request('GET', '/api/v1/me/loyalty');
+
+        return is_array($res) ? $res : [];
+    }
+
+    /**
      * @return array<string,mixed>
      */
     private static function unwrap(mixed $payload): array

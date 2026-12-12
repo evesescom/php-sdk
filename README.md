@@ -109,6 +109,7 @@ $wallet = $client->wallet->balance();
 
 ```php
 $me = $client->account->me();
+$loyalty = $client->account->loyalty();                     // GET /api/v1/me/loyalty
 // $me->abilities — what THIS token can do, e.g. ["*"]
 // $me->features  — product flags: $me->features->proxy, ->captcha, …
 // $me->raw       — the full me payload
@@ -125,6 +126,8 @@ invisible — connection details come back under the white-label host.
 ```php
 // Browse
 $pricing   = $client->proxy->pricing();                     // residential GB ladder + static catalogue
+$endpoints = $client->proxy->endpoints();                   // white-label subdomains + ports
+$quotas    = $client->proxy->quotas();                      // prepaid balances per provider
 $locations = $client->proxy->locations('residential');      // targeting for a type
 $geo       = $client->proxy->locationsDetail('us');         // per-country state/city/ISP picker
 // $geo['geo']['states'] / ['cities'] / ['tokens'] — drill into a residential country
@@ -425,6 +428,22 @@ The test suite uses a tiny callable transport hook for HTTP — no Guzzle,
 no Mockery, no networking. See `tests/EvesesTest.php`.
 
 ## Changelog
+
+### 0.7.3
+
+Current version: **0.7.3**.
+
+- New: `$client->proxy->endpoints()` returns the white-label connection
+  endpoints (regional subdomains, HTTP/SOCKS5 ports).
+- New: `$client->proxy->quotas()` returns the remaining prepaid proxy balances.
+- New: `$client->account->loyalty()` returns the loyalty tier and weekly-spend
+  status.
+
+### 0.7.0 – 0.7.2
+
+Billing module; default base URL is `https://api.eveses.com`;
+`Eveses::VERSION` and the `User-Agent` follow the package version. See
+`CHANGELOG.md`.
 
 ### 0.6.0
 

@@ -44,13 +44,13 @@ use Eveses\Sdk\Modules\WebUnblocker;
  */
 final class Eveses
 {
-    public const VERSION = '0.7.2';
+    public const VERSION = '0.7.3';
 
     private const DEFAULT_BASE_URL = 'https://api.eveses.com';
 
     private const DEFAULT_TIMEOUT_S = 30;
 
-    private const DEFAULT_USER_AGENT = 'eveses-php/0.7.2';
+    private const DEFAULT_USER_AGENT = 'eveses-php/0.7.3';
 
     public readonly Numbers $numbers;
 
