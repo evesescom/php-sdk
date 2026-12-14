@@ -284,6 +284,61 @@ $rates = $client->captcha->rates();                         // per-solve retail 
 $usage = $client->captcha->usage(['status' => 'ready']);    // cursor-paginated task history
 ```
 
+## Cloud browser
+
+A real Chrome in the cloud for agents and scrapers. Start one, connect any CDP
+client to `websocket_url` (Playwright, Puppeteer, chrome-php), release it when
+done. Billed per started minute, plus proxy traffic when you use the built-in
+proxy.
+
+```php
+$session = $client->browser->start([
+    'minutes'       => 10,
+    'use_proxy'     => true,
+    'proxy_country' => 'de',
+    'record'        => true,
+    // 'profile_id' => $profile['id'], 'solve_captcha', 'block_ads', 'width'/'height'
+]);
+echo $session['websocket_url'], "\n", $session['live_view_url'], "\n";
+
+try {
+    // ... drive it with your CDP client ...
+    $client->browser->setProxy($session['id'], ['country' => 'fr', 'rotate' => true]);
+} finally {
+    $client->browser->release($session['id']);
+}
+
+file_put_contents('session.mp4', $client->browser->recording($session['id'])); // raw bytes; 404 until ready
+```
+
+```php
+$rates    = $client->browser->rates();
+$sessions = $client->browser->list();                       // your sessions (array)
+$profile  = $client->browser->createProfile('shop account'); // keeps logins between sessions
+$profiles = $client->browser->profiles();
+$client->browser->deleteProfile($profile['id']);
+```
+
+## Search API
+
+Live Google results as JSON: organic results, news, images and places. Billed
+per request from the wallet; a request that fails upstream is not charged.
+
+```php
+$res = $client->serp->search('best vpn for travel', [
+    'type'    => 'search',      // search | news | images | places
+    'country' => 'us',
+    'lang'    => 'en',
+    'num'     => 10,
+    // 'location' => 'Austin, Texas, United States', 'page' => 2, 'no_cache' => true,
+]);
+foreach ($res['results'] as $r) {
+    echo $r['position'], ' ', $r['title'], ' ', $r['url'], "\n";
+}
+
+$rates = $client->serp->rates();   // per-type prices and cache window
+```
+
 ## Orders, pricing & quotas (aggregate)
 
 Cross-product views for unified dashboards.
@@ -397,6 +452,8 @@ SDK maps to it as follows:
 | `/api/v1/marketplace/{quote,buy,orders,orders/{uuid},orders/{uuid}/reveal}` | `$client->marketplace->{quote,buy,orders,order,reveal}(...)` |
 | `POST   /api/v1/captcha/solve`                | `$client->captcha->solve(...)`         |
 | `GET    /api/v1/captcha/{rates,usage}`        | `$client->captcha->{rates,usage}()`    |
+| `/api/v1/browser/*`                           | `$client->browser->…`                  |
+| `GET    /api/v1/serp/rates`, `POST /api/v1/serp/search` | `$client->serp->{rates,search}(...)` |
 | `GET    /api/v1/orders(/{uuid})`              | `$client->orders->list()` / `get($id)` |
 | `GET    /api/v1/pricing`                      | `$client->pricing->all()`              |
 | `GET    /api/v1/quotas`                       | `$client->quotas->all()`               |
@@ -429,9 +486,15 @@ no Mockery, no networking. See `tests/EvesesTest.php`.
 
 ## Changelog
 
-### 0.7.3
+### 0.8.0
 
-Current version: **0.7.3**.
+Current version: **0.8.0**.
+
+- New: cloud browser module (`$client->browser`), a real Chrome in the cloud
+  you drive over CDP, with proxy, recording and profiles.
+- New: Search API module (`$client->serp`), live Google results as JSON.
+
+### 0.7.3
 
 - New: `$client->proxy->endpoints()` returns the white-label connection
   endpoints (regional subdomains, HTTP/SOCKS5 ports).

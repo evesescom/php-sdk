@@ -8,6 +8,7 @@ use Eveses\Sdk\Exceptions\EvesesException;
 use Eveses\Sdk\Http\Client;
 use Eveses\Sdk\Modules\Account;
 use Eveses\Sdk\Modules\Billing;
+use Eveses\Sdk\Modules\Browser;
 use Eveses\Sdk\Modules\Captcha;
 use Eveses\Sdk\Modules\Emails;
 use Eveses\Sdk\Modules\Marketplace;
@@ -16,6 +17,7 @@ use Eveses\Sdk\Modules\Orders;
 use Eveses\Sdk\Modules\Pricing;
 use Eveses\Sdk\Modules\Proxy;
 use Eveses\Sdk\Modules\Quotas;
+use Eveses\Sdk\Modules\Serp;
 use Eveses\Sdk\Modules\Trial;
 use Eveses\Sdk\Modules\Wallet;
 use Eveses\Sdk\Modules\Webhooks;
@@ -44,19 +46,21 @@ use Eveses\Sdk\Modules\WebUnblocker;
  */
 final class Eveses
 {
-    public const VERSION = '0.7.3';
+    public const VERSION = '0.8.0';
 
     private const DEFAULT_BASE_URL = 'https://api.eveses.com';
 
     private const DEFAULT_TIMEOUT_S = 30;
 
-    private const DEFAULT_USER_AGENT = 'eveses-php/0.7.3';
+    private const DEFAULT_USER_AGENT = 'eveses-php/0.8.0';
 
     public readonly Numbers $numbers;
 
     public readonly Wallet $wallet;
 
     public readonly Billing $billing;
+
+    public readonly Browser $browser;
 
     public readonly Account $account;
 
@@ -73,6 +77,8 @@ final class Eveses
     public readonly Marketplace $marketplace;
 
     public readonly Quotas $quotas;
+
+    public readonly Serp $serp;
 
     public readonly Trial $trial;
 
@@ -109,6 +115,7 @@ final class Eveses
         $this->numbers = new Numbers($this->http);
         $this->wallet = new Wallet($this->http);
         $this->billing = new Billing($this->http);
+        $this->browser = new Browser($this->http);
         $this->account = new Account($this->http);
         $this->captcha = new Captcha($this->http);
         $this->emails = new Emails($this->http);
@@ -117,6 +124,7 @@ final class Eveses
         $this->proxy = new Proxy($this->http);
         $this->marketplace = new Marketplace($this->http);
         $this->quotas = new Quotas($this->http);
+        $this->serp = new Serp($this->http);
         $this->trial = new Trial($this->http);
         $this->webUnblocker = new WebUnblocker($this->http);
     }

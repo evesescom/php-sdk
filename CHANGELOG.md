@@ -4,6 +4,16 @@ All notable changes to this SDK. Versions follow the API's own
 [changelog](https://eveses.com/changelog/api); the SDK version and the API
 version are deliberately not the same number.
 
+## 0.8.0
+
+### Added
+
+- Cloud browser module: `browser->rates()`, `start()`, `list()`, `release()`,
+  `setProxy()`, `recording()`, `profiles()`, `createProfile()`,
+  `deleteProfile()` — `/api/v1/browser/*`.
+- Search API module: `serp->rates()`, `serp->search()` — `/api/v1/serp/*`.
+- Examples `cloud-browser.php` and `serp-search.php`.
+
 ## 0.7.3
 
 ### Added
