@@ -337,6 +337,7 @@ foreach ($res['results'] as $r) {
 }
 
 $rates = $client->serp->rates();   // per-type prices and cache window
+$usage = $client->serp->usage(['limit' => 50]); // billed searches + today / 30-day totals
 ```
 
 ## Orders, pricing & quotas (aggregate)
@@ -453,7 +454,7 @@ SDK maps to it as follows:
 | `POST   /api/v1/captcha/solve`                | `$client->captcha->solve(...)`         |
 | `GET    /api/v1/captcha/{rates,usage}`        | `$client->captcha->{rates,usage}()`    |
 | `/api/v1/browser/*`                           | `$client->browser->…`                  |
-| `GET    /api/v1/serp/rates`, `POST /api/v1/serp/search` | `$client->serp->{rates,search}(...)` |
+| `GET    /api/v1/serp/rates`, `POST /api/v1/serp/search`, `GET /api/v1/serp/usage` | `$client->serp->{rates,search,usage}(...)` |
 | `GET    /api/v1/orders(/{uuid})`              | `$client->orders->list()` / `get($id)` |
 | `GET    /api/v1/pricing`                      | `$client->pricing->all()`              |
 | `GET    /api/v1/quotas`                       | `$client->quotas->all()`               |
@@ -486,9 +487,14 @@ no Mockery, no networking. See `tests/EvesesTest.php`.
 
 ## Changelog
 
-### 0.8.0
+### 0.9.0
 
-Current version: **0.8.0**.
+Current version: **0.9.0**.
+
+- New: `$client->serp->usage()` — billed searches, newest first, with request counts and
+  spend for today and the last 30 days.
+
+### 0.8.0
 
 - New: cloud browser module (`$client->browser`), a real Chrome in the cloud
   you drive over CDP, with proxy, recording and profiles.

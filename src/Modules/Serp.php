@@ -51,4 +51,27 @@ final class Serp
 
         return (array) $this->http->request('POST', '/api/v1/serp/search', null, $body);
     }
+
+    /**
+     * Billed searches, newest first (``data``), with request counts and spend
+     * for today and the last 30 days (``summary``). Page with
+     * ``meta.next_cursor``. The query text is not stored, so it is not listed.
+     *
+     * @param  array{type?:string, cursor?:string, limit?:int}  $opts
+     * @return array<string,mixed>
+     */
+    public function usage(array $opts = []): array
+    {
+        $query = [];
+        foreach (['type', 'cursor'] as $k) {
+            if (isset($opts[$k]) && (string) $opts[$k] !== '') {
+                $query[$k] = (string) $opts[$k];
+            }
+        }
+        if (isset($opts['limit'])) {
+            $query['limit'] = (int) $opts['limit'];
+        }
+
+        return (array) $this->http->request('GET', '/api/v1/serp/usage', $query ?: null);
+    }
 }

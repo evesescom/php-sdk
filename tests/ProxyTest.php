@@ -156,13 +156,13 @@ final class ProxyTest extends TestCase
     {
         [$transport, $calls] = $this->fakeTransport([
             ['status' => 200, 'body' => ['http_port' => 8080]],
-            ['status' => 200, 'body' => ['iproyal' => ['gb_left' => 3]]],
+            ['status' => 200, 'body' => ['pool-101' => ['gb_left' => 3]]],
             ['status' => 200, 'body' => ['tier' => 'silver']],
         ]);
         $client = $this->client($transport);
 
         $this->assertSame(['http_port' => 8080], $client->proxy->endpoints());
-        $this->assertSame(['iproyal' => ['gb_left' => 3]], $client->proxy->quotas());
+        $this->assertSame(['pool-101' => ['gb_left' => 3]], $client->proxy->quotas());
         $this->assertSame(['tier' => 'silver'], $client->account->loyalty());
 
         $this->assertSame('https://x.test/api/v1/proxy/endpoints', $calls[0]['url']);
