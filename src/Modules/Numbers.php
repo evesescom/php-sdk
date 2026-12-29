@@ -145,7 +145,9 @@ final class Numbers
     }
 
     /**
-     * Create several orders in one request. Returns the raw batch payload.
+     * Create several orders in one request. Each order takes the fields of
+     * ``create()``. Returns the raw batch payload: ``results`` in the order
+     * sent, each with ``ok``, and a ``summary``.
      *
      * @param  array<int,array<string,mixed>>  $orders
      * @param  array{idempotency_key?:string}  $opts
@@ -162,9 +164,27 @@ final class Numbers
             'POST',
             '/api/v1/numbers/orders/batch',
             null,
-            ['orders' => array_values($orders)],
+            ['items' => array_map(self::batchItem(...), array_values($orders))],
             $headers ?: null,
         );
+    }
+
+    /**
+     * The batch endpoint names its fields in camelCase.
+     *
+     * @param  array<string,mixed>  $order
+     * @return array<string,mixed>
+     */
+    private static function batchItem(array $order): array
+    {
+        foreach (['duration_minutes' => 'durationMinutes', 'max_price_cents' => 'maxPriceCents', 'idempotency_key' => 'idempotencyKey'] as $from => $to) {
+            if (array_key_exists($from, $order)) {
+                $order[$to] = $order[$from];
+                unset($order[$from]);
+            }
+        }
+
+        return $order;
     }
 
     /**

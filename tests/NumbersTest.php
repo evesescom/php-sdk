@@ -93,17 +93,19 @@ final class NumbersTest extends TestCase
     public function test_batch_and_sms_and_summary(): void
     {
         [$transport, $calls] = $this->fakeTransport([
-            ['status' => 200, 'body' => ['created' => 2]],
+            ['status' => 200, 'body' => ['results' => [['ok' => true, 'order_id' => 'o1']], 'summary' => ['total' => 1, 'ok' => 1, 'failed' => 0]]],
             ['status' => 200, 'body' => ['data' => ['order_id' => 'o1', 'fresh' => [['id' => 1, 'text' => 'hi']]]]],
             ['status' => 200, 'body' => ['total' => 5]],
         ]);
         $c = $this->client($transport);
 
-        $c->numbers->batch([['country' => 'ua', 'service' => 'tg']], ['idempotency_key' => 'b1']);
+        $batch = $c->numbers->batch([['country' => 'ua', 'service' => 'tg', 'max_price_cents' => 50]], ['idempotency_key' => 'b1']);
         $sms = $c->numbers->sms('o1');
         $c->numbers->summary();
 
         $this->assertSame('https://x.test/api/v1/numbers/orders/batch', $calls[0]['url']);
+        $this->assertSame(['items' => [['country' => 'ua', 'service' => 'tg', 'maxPriceCents' => 50]]], json_decode((string) $calls[0]['body'], true));
+        $this->assertSame('o1', $batch['results'][0]['order_id']);
         $this->assertSame('b1', $calls[0]['headers']['Idempotency-Key']);
         $this->assertSame('https://x.test/api/v1/numbers/orders/o1/sms', $calls[1]['url']);
         $this->assertSame('hi', $sms->fresh[0]->text);
